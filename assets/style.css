@@ -57,3 +57,6 @@ th{width:30%;color:var(--mute);font-weight:500}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:.875rem}
 footer a{margin-right:14px}
 @media (max-width:760px){.hero,section.feat{grid-template-columns:1fr;gap:28px}section.feat:nth-of-type(even) .vis{order:0}.hero{padding-top:16px}.try{display:block;margin:12px 0 0}header.top nav{gap:12px}}
+.lead2{color:var(--mute);max-width:46em;margin:0 0 22px}
+.cmp th{width:auto}.cmp td{font-variant-numeric:tabular-nums;font-weight:600}.cmp tr:first-child th{color:var(--mute);font-weight:500}
+.cmp td:last-child{color:var(--accent-ink)}
