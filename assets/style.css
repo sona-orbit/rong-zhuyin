@@ -170,3 +170,4 @@ footer a{margin-right:14px}
 .mlimits li{padding:12px 14px 12px 40px;border-radius:12px;background:color-mix(in srgb,var(--mute) 8%,transparent);position:relative;font-size:.9375rem}
 .mlimits li::before{content:"!";position:absolute;left:14px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--mute);color:var(--paper);font:700 .75rem/18px system-ui;text-align:center}
 @media (max-width:560px){.vz{padding:14px}.vz-row{gap:6px 4px}.vz-seg{padding:4px 4px 6px;gap:4px}.vz-keys{gap:2px}.vz kbd{min-width:17px;padding:2px 3px 1px;font-size:.6875rem}.vz kbd i{font-size:.5625rem}.vz-out{font-size:.9375rem}.vz-line{padding:8px}}
+.snd-group{margin:18px 0 -8px;font-weight:700;font-size:.9375rem}

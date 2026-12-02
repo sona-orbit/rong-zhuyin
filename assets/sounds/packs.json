@@ -3,48 +3,112 @@
   "id": "blue",
   "name": "青軸",
   "desc": "清脆的「咔噠」，最有打字感",
-  "icon": "keyboard"
+  "icon": "keyboard",
+  "group": "mech"
+ },
+ {
+  "id": "brown",
+  "name": "茶軸",
+  "desc": "有段落、不會咔，比青軸安靜",
+  "icon": "keyboard",
+  "group": "mech"
  },
  {
   "id": "red",
   "name": "紅軸",
   "desc": "安靜俐落的線性軸，只有觸底聲",
-  "icon": "keyboard.chevron.compact.down"
+  "icon": "keyboard.chevron.compact.down",
+  "group": "mech"
+ },
+ {
+  "id": "black",
+  "name": "黑軸",
+  "desc": "重壓線性，觸底更紮實",
+  "icon": "keyboard.chevron.compact.down",
+  "group": "mech"
+ },
+ {
+  "id": "silent",
+  "name": "靜音軸",
+  "desc": "軸內有緩衝墊，悶悶的很小聲",
+  "icon": "speaker.wave.1",
+  "group": "mech"
  },
  {
   "id": "cream",
   "name": "奶油軸",
   "desc": "低沉圓潤的「咚咚」（thock）",
-  "icon": "circle.hexagongrid"
+  "icon": "circle.hexagongrid",
+  "group": "mech"
+ },
+ {
+  "id": "topre",
+  "name": "靜電容",
+  "desc": "圓頭圓腦的 thock，玩家最愛之一",
+  "icon": "circle.circle",
+  "group": "mech"
+ },
+ {
+  "id": "marbly",
+  "name": "大理石",
+  "desc": "加了 PE 墊的「啵啵」聲，亮又有彈性",
+  "icon": "circle.grid.3x3",
+  "group": "mech"
+ },
+ {
+  "id": "box",
+  "name": "盒軸白軸",
+  "desc": "咔噠片，按下、放開都咔，超響",
+  "icon": "square.stack.3d.up",
+  "group": "mech"
+ },
+ {
+  "id": "buckling",
+  "name": "IBM 彈簧軸",
+  "desc": "Model M 的彎折彈簧，厚重又帶回音",
+  "icon": "hammer",
+  "group": "mech"
+ },
+ {
+  "id": "laptop",
+  "name": "筆電鍵盤",
+  "desc": "剪刀腳，短短的、輕輕的",
+  "icon": "laptopcomputer",
+  "group": "mech"
  },
  {
   "id": "typewriter",
   "name": "打字機",
   "desc": "金屬字錘，換行時「叮」一聲",
-  "icon": "doc.plaintext"
+  "icon": "doc.plaintext",
+  "group": "fun"
  },
  {
   "id": "chip",
   "name": "8-bit 遊戲",
   "desc": "嗶嗶嗶，按 Enter 吃金幣",
-  "icon": "gamecontroller"
+  "icon": "gamecontroller",
+  "group": "fun"
  },
  {
   "id": "bubble",
   "name": "泡泡",
   "desc": "一顆一顆「啵」，輕輕的很療癒",
-  "icon": "bubbles.and.sparkles"
+  "icon": "bubbles.and.sparkles",
+  "group": "fun"
  },
  {
   "id": "marimba",
   "name": "木琴",
   "desc": "每個鍵一個音，亂打也好聽",
-  "icon": "music.note"
+  "icon": "music.note",
+  "group": "fun"
  },
  {
   "id": "toy",
   "name": "捏捏玩具",
   "desc": "吱吱叫，空白鍵是彈簧，Enter 按喇叭",
-  "icon": "face.smiling"
+  "icon": "face.smiling",
+  "group": "fun"
  }
 ]
