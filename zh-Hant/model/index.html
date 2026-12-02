@@ -6,46 +6,43 @@
 <link rel="alternate" hreflang="zh-Hant" href="https://sonaorbit.app/rong-zhuyin/zh-Hant/model/"><link rel="alternate" hreflang="en" href="https://sonaorbit.app/rong-zhuyin/model/"><link rel="alternate" hreflang="x-default" href="https://sonaorbit.app/rong-zhuyin/model/">
 <meta property="og:title" content="融注音的判斷模型：怎麼做、怎麼訓練、怎麼測"><meta property="og:description" content="融注音內建一個約 46 萬參數的小模型，在 Mac 本機逐鍵判斷中文或英文。這頁說明它的做法、訓練資料、測試方法和做不到的事。"><meta property="og:url" content="https://sonaorbit.app/rong-zhuyin/model/"><meta property="og:image" content="https://sonaorbit.app/rong-zhuyin/assets/icon-512.png"><meta property="og:type" content="website">
 <link rel="icon" href="/rong-zhuyin/assets/favicon-32.png"><link rel="apple-touch-icon" href="/rong-zhuyin/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/rong-zhuyin/assets/style.css?v=1.0.1.8"><script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/rong-zhuyin/*"},{"not":{"selector_matches":"[download],[target=_blank],.no-prerender"}}]},"eagerness":"moderate"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-FJGRNJFB15"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-FJGRNJFB15");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.href;if(/\/releases\/.*\/download\/|\.dmg(\?|$)/.test(h)){gtag("event","download_click",{link_url:h,link_text:(a.textContent||"").trim().slice(0,60)});}},true);</script></head><body><div class="wrap"><header class="top"><a class="brand" href="/rong-zhuyin/zh-Hant/"><img src="/rong-zhuyin/assets/icon-192.webp" alt="" width="32" height="32">融注音</a><nav><a href="/rong-zhuyin/zh-Hant/#features">功能</a><a href="/rong-zhuyin/zh-Hant/guide/">操作說明</a><a href="/rong-zhuyin/zh-Hant/model/">判斷模型</a><a href="/rong-zhuyin/zh-Hant/support/">安裝與問題</a><a href="/rong-zhuyin/zh-Hant/privacy/">隱私</a><a href="/rong-zhuyin/zh-Hant/pro/">Pro</a><a href="/rong-zhuyin/" hreflang="en">English</a></nav></header><main class="doc"><h1>判斷模型</h1><ol class="flow" aria-label="按鍵 → 規則與詞庫 → 小模型 → 每鍵判斷 → 組字"><li><b>按鍵</b><span>大小寫、Shift</span></li><li><b>規則與詞庫</b><span>每鍵兩組分數</span></li><li><b>小模型</b><span>雙向 GRU</span></li><li><b>每鍵判斷</b><span>中文或英文</span></li><li><b>組字</b><span>融鍵的選字</span></li></ol>
-<p class="figcap">▲ 每按一個鍵，整段還沒送出的按鍵重新跑一次這條流程。</p>
+<link rel="stylesheet" href="/rong-zhuyin/assets/style.css?v=1.0.1.9"><script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/rong-zhuyin/*"},{"not":{"selector_matches":"[download],[target=_blank],.no-prerender"}}]},"eagerness":"moderate"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-FJGRNJFB15"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-FJGRNJFB15");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.href;if(/\/releases\/.*\/download\/|\.dmg(\?|$)/.test(h)){gtag("event","download_click",{link_url:h,link_text:(a.textContent||"").trim().slice(0,60)});}},true);</script></head><body><div class="wrap"><header class="top"><a class="brand" href="/rong-zhuyin/zh-Hant/"><img src="/rong-zhuyin/assets/icon-192.webp" alt="" width="32" height="32">融注音</a><nav><a href="/rong-zhuyin/zh-Hant/#features">功能</a><a href="/rong-zhuyin/zh-Hant/guide/">操作說明</a><a href="/rong-zhuyin/zh-Hant/model/">判斷模型</a><a href="/rong-zhuyin/zh-Hant/support/">安裝與問題</a><a href="/rong-zhuyin/zh-Hant/privacy/">隱私</a><a href="/rong-zhuyin/zh-Hant/pro/">Pro</a><a href="/rong-zhuyin/" hreflang="en">English</a></nav></header><main class="doc"><h1>判斷模型</h1>
+<p class="lead2">融注音在一般的規則之外，多加了一個自己訓練的小模型。它只做一件事：判斷組字區裡的每一個鍵是中文還是英文，而且就在你的 Mac 上跑。</p>
+<div class="vz-stats"><div><b>46 萬</b><span>個參數</span></div><div><b>0.5 MB</b><span>模型檔</span></div><div><b>0.6 ms</b><span>判斷一次</span></div><div><b>本機</b><span>不連網</span></div></div>
 <h2>它在判斷什麼</h2>
-<p>大千注音的鍵位跟英文字母是同一排鍵。同一串按鍵，常常既拼得成注音、也是英文：<code>ai</code> 是「ㄇㄛ」也是 AI，<code>2</code> 是「ㄉ」也是數字。融注音要決定的就是：組字區裡的每一個鍵，是中文還是英文。中文的部分再交給融鍵原本的選字（詞庫加你的使用習慣）。</p>
+<p>大千注音的鍵位跟英文字母是同一排鍵，同一串按鍵常常既拼得成注音、也是英文：<code>ai</code> 是「ㄇㄛ」也是 AI，<code>2</code> 是「ㄉ」也是數字。融注音要決定的就是每一個鍵屬於哪一邊；中文的部分再交給融鍵原本的選字（詞庫加你的使用習慣）。</p>
+<figure class="vz vz-a"><figcaption><b>每按一個鍵，整段重新判斷一次</b><span>每個鍵標成中文或英文，中文的部分再交給選字。</span></figcaption>
+<div class="vz-row"><div class="vz-seg zh"><div class="vz-keys"><kbd class="">j<i>ㄨ</i></kbd><kbd class="">i<i>ㄛ</i></kbd><kbd class="">3<i>ˇ</i></kbd></div><div class="vz-out">我</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">u<i>ㄧ</i></kbd><kbd class="">l<i>ㄠ</i></kbd><kbd class="">4<i>ˋ</i></kbd></div><div class="vz-out">要</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">f<i>ㄑ</i></kbd><kbd class="">m<i>ㄩ</i></kbd><kbd class="">4<i>ˋ</i></kbd></div><div class="vz-out">去</div></div><div class="vz-seg en"><div class="vz-keys"><kbd class="">m<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">t<i></i></kbd><kbd class="">i<i></i></kbd><kbd class="">n<i></i></kbd><kbd class="">g<i></i></kbd></div><div class="vz-out">meeting</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">a<i>ㄇ</i></kbd><kbd class="">8<i>ㄚ</i></kbd><kbd class="">7<i>˙</i></kbd></div><div class="vz-out">嗎</div></div></div>
+<div class="vz-legend"><span class="zh">中文</span><span class="en">英文</span></div></figure>
+<h2>一個鍵，走過這五步</h2>
+<ol class="flow" aria-label="按鍵 → 規則與詞庫 → 小模型 → 每鍵判斷 → 組字"><li><i>1</i><b>按鍵</b><span>大小寫、Shift</span></li><li><i>2</i><b>規則與詞庫</b><span>每鍵兩組分數</span></li><li><i>3</i><b>小模型</b><span>雙向 GRU</span></li><li><i>4</i><b>每鍵判斷</b><span>中文或英文</span></li><li><i>5</i><b>組字</b><span>融鍵的選字</span></li></ol>
+<p class="figcap">每按一個鍵，整段還沒送出的按鍵重新跑一次這條流程。</p>
 <h2>為什麼不是只用規則</h2>
 <p>規則的做法是：拼不成注音就當英文、查得到英文字典就當英文。沒打錯時，好的規則已經很準；但只要手快打錯一個鍵，那一段就拼不成注音，規則就把它當成英文。模型看的是整段按鍵的樣子，認得出「這是打錯的注音」，也認得出「這幾個鍵前後都是英文」。</p>
+<figure class="vz vz-b"><figcaption><b>手快打錯一個鍵的時候</b><span>「去」的 ㄑㄩˋ 打成 ㄑㄙˋ（m 按成 n）。</span></figcaption>
+<div class="vz-cmp"><div class="vz-line bad"><p class="vz-tag">✕ 只用規則</p><div class="vz-row"><div class="vz-seg zh"><div class="vz-keys"><kbd class="">j<i></i></kbd><kbd class="">i<i></i></kbd><kbd class="">3<i></i></kbd></div><div class="vz-out">我</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">u<i></i></kbd><kbd class="">l<i></i></kbd><kbd class="">4<i></i></kbd></div><div class="vz-out">要</div></div><div class="vz-seg err"><div class="vz-keys"><kbd class="">f<i>ㄑ</i></kbd><kbd class="typo">n<i>ㄙ</i></kbd><kbd class="">4<i>ˋ</i></kbd></div><div class="vz-out">fn4</div></div><div class="vz-seg en"><div class="vz-keys"><kbd class="">m<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">t<i></i></kbd><kbd class="">i<i></i></kbd><kbd class="">n<i></i></kbd><kbd class="">g<i></i></kbd></div><div class="vz-out">meeting</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">a<i></i></kbd><kbd class="">8<i></i></kbd><kbd class="">7<i></i></kbd></div><div class="vz-out">嗎</div></div></div><p class="vz-note">拼不成注音 → 整段當英文，後面得自己刪掉重打。</p></div>
+<div class="vz-line good"><p class="vz-tag">✓ 規則＋模型</p><div class="vz-row"><div class="vz-seg zh"><div class="vz-keys"><kbd class="">j<i></i></kbd><kbd class="">i<i></i></kbd><kbd class="">3<i></i></kbd></div><div class="vz-out">我</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">u<i></i></kbd><kbd class="">l<i></i></kbd><kbd class="">4<i></i></kbd></div><div class="vz-out">要</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">f<i>ㄑ</i></kbd><kbd class="typo">n<i>ㄙ</i></kbd><kbd class="">4<i>ˋ</i></kbd></div><div class="vz-out">ㄑㄙˋ</div></div><div class="vz-seg en"><div class="vz-keys"><kbd class="">m<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">e<i></i></kbd><kbd class="">t<i></i></kbd><kbd class="">i<i></i></kbd><kbd class="">n<i></i></kbd><kbd class="">g<i></i></kbd></div><div class="vz-out">meeting</div></div><div class="vz-seg zh"><div class="vz-keys"><kbd class="">a<i></i></kbd><kbd class="">8<i></i></kbd><kbd class="">7<i></i></kbd></div><div class="vz-out">嗎</div></div></div><p class="vz-note">看前後的鍵，知道這段還是中文，只要改那一個鍵。</p></div></div></figure>
 <h2>模型長什麼樣子</h2>
-<table>
-<tr><th>輸入</th><td>每個按鍵（含大小寫），加上兩組規則算好的分數：這個鍵落在合法注音音節或英文字典詞裡嗎；整段按鍵「走中文」和「走英文」的最佳路徑差多少（用詞庫頻率和英文字母機率算）。</td></tr>
-<tr><th>網路</th><td>兩層雙向 GRU，每層 128 維；一次看完整段還沒送出的按鍵（最多約 60 鍵）。</td></tr>
-<tr><th>輸出</th><td>每個鍵是中文的機率。送出或打標點時多加一個「已打完」記號，最後半個音節不再當成還在打。</td></tr>
-<tr><th>大小</th><td>約 46 萬個參數；存成 8 位元整數，模型檔約 0.5 MB。</td></tr>
-<tr><th>速度</th><td>在 Apple 晶片的 Mac 上，判斷一次約 0.6 毫秒（40 個鍵，不含選字）。</td></tr>
-<tr><th>執行</th><td>Swift 寫成，跟輸入法一起在你的 Mac 上跑，不連網。</td></tr>
-</table>
+<div class="mcards"><div><p class="mc-k">輸入</p><p>每個按鍵（含大小寫），加上兩組規則算好的分數：這個鍵落在合法注音音節或英文字典詞裡嗎；整段按鍵「走中文」和「走英文」的最佳路徑差多少（用詞庫頻率和英文字母機率算）。</p></div><div><p class="mc-k">網路</p><p>兩層雙向 GRU，每層 128 維；一次看完整段還沒送出的按鍵（最多約 60 鍵）。</p></div><div><p class="mc-k">輸出</p><p>每個鍵是中文的機率。送出或打標點時多加一個「已打完」記號，最後半個音節不再當成還在打。</p></div><div><p class="mc-k">大小</p><p>約 46 萬個參數；存成 8 位元整數，模型檔約 0.5 MB。</p></div><div><p class="mc-k">速度</p><p>在 Apple 晶片的 Mac 上，判斷一次約 0.6 毫秒（40 個鍵，不含選字）。</p></div><div><p class="mc-k">執行</p><p>Swift 寫成，跟輸入法一起在你的 Mac 上跑，不連網。</p></div></div>
 <h2>訓練資料</h2>
-<p>只用可以公開使用的文字，再用程式模擬「人怎麼打這句話」：</p>
-<ul>
-<li>中文：維基百科、Common Voice 繁體中文句子，以及約 1.2 萬句用開源模型 Qwen（Apache 2.0）產生的口語句子（工作訊息、對 AI 下指令、聊天）。</li>
-<li>英文：英文維基百科、Common Voice 英文句子、Taskmaster 對話；英文縮寫和專有名詞的頻率，取自中文維基百科裡夾雜的英文。</li>
-<li>把句子轉成大千按鍵，再加上真人會有的狀況：注音順序打反、2% 左右的鍵打錯（按到隔壁、多按、漏按）、英文前後有沒有空白、大寫、打到一半的句子。</li>
-<li>數字放在量詞前面（「3 個」「2 萬」）、版本號、日期、IP 這類格式也一起產生。</li>
-</ul>
-<p>共產生約 500 萬段按鍵來訓練。訓練在作者自己的電腦（RTX 4090）上進行。</p>
+<p>只用可以公開使用的文字，再用程式模擬「人怎麼打這句話」。共產生約 500 萬段按鍵，在作者自己的電腦（RTX 4090）上訓練。</p>
+<div class="msrc"><div><b>中文</b><ul><li>維基百科</li><li>Common Voice 繁體中文句子</li><li>約 1.2 萬句用開源模型 Qwen（Apache 2.0）產生的口語句子：工作訊息、對 AI 下指令、聊天</li></ul></div><div><b>英文</b><ul><li>英文維基百科</li><li>Common Voice 英文句子、Taskmaster 對話</li><li>英文縮寫和專有名詞的頻率，取自中文維基百科裡夾雜的英文</li></ul></div><div><b>模擬打字</b><ul><li>轉成大千按鍵</li><li>注音順序打反、約 2% 的鍵打錯（按到隔壁、多按、漏按）</li><li>英文前後有沒有空白、大寫、打到一半的句子</li><li>數字在量詞前（3 個、2 萬）、版本號、日期、IP</li></ul></div></div>
 <h2>怎麼測</h2>
-<p>考題是作者自己實際打過、模型從沒看過的約 7,000 句話（純中文 4,000 句、中英混打 2,000 句、含數字 1,000 句），照 Mac 鍵盤反推成按鍵再加上同樣的打字狀況。這些句子只拿來考試，沒有拿來訓練。分數是「整句每個鍵都判對」的比例：</p>
-<table class="cmp"><tr><th></th><th>只用規則</th><th>規則＋模型</th></tr>
-<tr><th>純中文，沒打錯</th><td>98.5%</td><td>99.6%</td></tr>
-<tr><th>純中文，2% 的鍵打錯</th><td>79.9%</td><td>98.0%</td></tr>
-<tr><th>中英混打，沒打錯</th><td>95.2%</td><td>95.2%</td></tr>
-<tr><th>中英混打，2% 的鍵打錯</th><td>77.5%</td><td>92.3%</td></tr>
-<tr><th>含數字</th><td>88.1%</td><td>88.0%</td></tr></table>
-<p>「只用規則」是同一套詞庫和英文字頻，不加模型。模型說「有九成把握」的時候，實際約有九成是對的（校準誤差 0.07%），所以輸入法可以在沒把握時標出來，讓你看一眼。</p>
+<p>考題是作者自己實際打過、模型從沒看過的約 7,000 句話（純中文 4,000 句、中英混打 2,000 句、含數字 1,000 句），照 Mac 鍵盤反推成按鍵再加上同樣的打字狀況。這些句子只拿來考試，沒有拿來訓練。</p>
+<figure class="vz vz-c"><figcaption><b>整句全對的比例</b><span>約 7,000 句實際打過、模型沒看過的句子。</span></figcaption>
+<div class="vz-legend"><span class="r">只用規則</span><span class="m">規則＋模型</span></div><div class="vz-bar"><p>中英混打，2% 的鍵打錯</p>
+<div class="vz-track"><span class="r" style="width:25.0%"><em>77.5%</em></span></div>
+<div class="vz-track"><span class="m" style="width:74.3%"><em>92.3%</em></span></div></div><div class="vz-bar"><p>純中文，2% 的鍵打錯</p>
+<div class="vz-track"><span class="r" style="width:33.0%"><em>79.9%</em></span></div>
+<div class="vz-track"><span class="m" style="width:93.3%"><em>98.0%</em></span></div></div><div class="vz-bar"><p>純中文，沒打錯</p>
+<div class="vz-track"><span class="r" style="width:95.0%"><em>98.5%</em></span></div>
+<div class="vz-track"><span class="m" style="width:98.7%"><em>99.6%</em></span></div></div><div class="vz-bar"><p>中英混打，沒打錯</p>
+<div class="vz-track"><span class="r" style="width:84.0%"><em>95.2%</em></span></div>
+<div class="vz-track"><span class="m" style="width:84.0%"><em>95.2%</em></span></div></div>
+<p class="vz-axis">橫軸從 70% 起算</p></figure>
+<p>「只用規則」是同一套詞庫和英文字頻，不加模型。含數字的句子兩者差不多（88.1% 和 88.0%）。模型說「有九成把握」的時候，實際約有九成是對的（校準誤差 0.07%），所以輸入法可以在沒把握時標出來，讓你看一眼。</p>
 <h2>做不到的事</h2>
-<ul>
-<li>單獨一個英文字母，又沒按 Shift：誰都很難分，常會變成注音。</li>
-<li>只有你自己用的詞（自己取的代號、內部系統名稱）：模型沒看過，第一次可能判錯；按一次 Tab 改過之後就會記得。</li>
-<li>本來就同一串鍵的情況，例如「2 萬」和「斷」：模型會看前後，但不是每次都對。</li>
-<li>沒打錯又是常見英文詞時，模型和好的規則差不多準；它的用處主要是打錯的時候不亂掉。</li>
-</ul>
+<ul class="mlimits"><li>單獨一個英文字母，又沒按 Shift：誰都很難分，常會變成注音。</li><li>只有你自己用的詞（自己取的代號、內部系統名稱）：模型沒看過，第一次可能判錯；按一次 Tab 改過之後就會記得。</li><li>本來就同一串鍵的情況，例如「2 萬」和「斷」：模型會看前後，但不是每次都對。</li><li>沒打錯又是常見英文詞時，模型和好的規則差不多準；它的用處主要是打錯的時候不亂掉。</li></ul>
 <h2>用到的開源專案與資料</h2>
-<p>輸入法本體改自融鍵 BlendKey（MIT）；詞庫來自小麥注音（MIT）；英文詞表來自 Bopomix（MIT）。訓練文字來自維基百科（CC BY-SA）、Common Voice（CC0）、Taskmaster（CC BY 4.0），口語句子由 Qwen（Apache 2.0）產生。</p>
+<p class="note">輸入法本體改自融鍵 BlendKey（MIT）；詞庫來自小麥注音（MIT）；英文詞表來自 Bopomix（MIT）。訓練文字來自維基百科（CC BY-SA）、Common Voice（CC0）、Taskmaster（CC BY 4.0），口語句子由 Qwen（Apache 2.0）產生。</p>
 </main><footer><a href="/rong-zhuyin/zh-Hant/support/">安裝與問題</a><a href="/rong-zhuyin/zh-Hant/privacy/">隱私</a><a href="/rong-zhuyin/zh-Hant/pro/">Pro</a><a href="/rong-zhuyin/zh-Hant/terms/">服務條款</a><a href="/rong-zhuyin/zh-Hant/refund/">退款政策</a><a href="https://sonaorbit.app/apps/">Sona Orbit</a><a href="mailto:hello@sonaorbit.app">hello@sonaorbit.app</a><p>融注音改自開源的融鍵 BlendKey（MIT），詞庫來自小麥注音（MIT）。</p></footer></div></body></html>
