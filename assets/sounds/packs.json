@@ -1,0 +1,50 @@
+[
+ {
+  "id": "blue",
+  "name": "青軸",
+  "desc": "清脆的「咔噠」，最有打字感",
+  "icon": "keyboard"
+ },
+ {
+  "id": "red",
+  "name": "紅軸",
+  "desc": "安靜俐落的線性軸，只有觸底聲",
+  "icon": "keyboard.chevron.compact.down"
+ },
+ {
+  "id": "cream",
+  "name": "奶油軸",
+  "desc": "低沉圓潤的「咚咚」（thock）",
+  "icon": "circle.hexagongrid"
+ },
+ {
+  "id": "typewriter",
+  "name": "打字機",
+  "desc": "金屬字錘，換行時「叮」一聲",
+  "icon": "doc.plaintext"
+ },
+ {
+  "id": "chip",
+  "name": "8-bit 遊戲",
+  "desc": "嗶嗶嗶，按 Enter 吃金幣",
+  "icon": "gamecontroller"
+ },
+ {
+  "id": "bubble",
+  "name": "泡泡",
+  "desc": "一顆一顆「啵」，輕輕的很療癒",
+  "icon": "bubbles.and.sparkles"
+ },
+ {
+  "id": "marimba",
+  "name": "木琴",
+  "desc": "每個鍵一個音，亂打也好聽",
+  "icon": "music.note"
+ },
+ {
+  "id": "toy",
+  "name": "捏捏玩具",
+  "desc": "吱吱叫，空白鍵是彈簧，Enter 按喇叭",
+  "icon": "face.smiling"
+ }
+]
