@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="text-scale" content="scale"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffdf6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
+<title>Rong Zhuyin’s decision model: how it works, how it was trained and tested</title><meta name="description" content="Rong Zhuyin includes a small model of about 460k parameters that decides, on your Mac, whether each key is Chinese or English. How it works, what it was trained on, how it was tested, and what it can’t do."><link rel="canonical" href="https://sonaorbit.app/rong-zhuyin/model/">
+<link rel="alternate" hreflang="zh-Hant" href="https://sonaorbit.app/rong-zhuyin/zh-Hant/model/"><link rel="alternate" hreflang="en" href="https://sonaorbit.app/rong-zhuyin/model/"><link rel="alternate" hreflang="x-default" href="https://sonaorbit.app/rong-zhuyin/model/">
+<meta property="og:title" content="Rong Zhuyin’s decision model: how it works, how it was trained and tested"><meta property="og:description" content="Rong Zhuyin includes a small model of about 460k parameters that decides, on your Mac, whether each key is Chinese or English. How it works, what it was trained on, how it was tested, and what it can’t do."><meta property="og:url" content="https://sonaorbit.app/rong-zhuyin/model/"><meta property="og:image" content="https://sonaorbit.app/rong-zhuyin/assets/icon-512.png"><meta property="og:type" content="website">
+<link rel="icon" href="/rong-zhuyin/assets/favicon-32.png"><link rel="apple-touch-icon" href="/rong-zhuyin/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/rong-zhuyin/assets/style.css?v=1.0.0.4"><script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/rong-zhuyin/*"},{"not":{"selector_matches":"[download],[target=_blank],.no-prerender"}}]},"eagerness":"moderate"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-FJGRNJFB15"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-FJGRNJFB15");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.href;if(/\/releases\/.*\/download\/|\.dmg(\?|$)/.test(h)){gtag("event","download_click",{link_url:h,link_text:(a.textContent||"").trim().slice(0,60)});}},true);</script></head><body><div class="wrap"><header class="top"><a class="brand" href="/rong-zhuyin/"><img src="/rong-zhuyin/assets/icon-192.webp" alt="" width="32" height="32">融注音</a><nav><a href="/rong-zhuyin/#features">Features</a><a href="/rong-zhuyin/model/">Model</a><a href="/rong-zhuyin/support/">Guide</a><a href="/rong-zhuyin/privacy/">Privacy</a><a href="/rong-zhuyin/zh-Hant/" hreflang="zh-Hant">繁體中文</a></nav></header><main class="doc"><h1>The decision model</h1><ol class="flow" aria-label="Keys → Rules → Model → Per key → Composition"><li><b>Keys</b><span>case, Shift</span></li><li><b>Rules</b><span>two scores per key</span></li><li><b>Model</b><span>bidirectional GRU</span></li><li><b>Per key</b><span>Chinese or English</span></li><li><b>Composition</b><span>BlendKey</span></li></ol>
+<p class="figcap">▲ Every key press reruns this on the keys not yet committed.</p>
+<h2>What it decides</h2>
+<p>Zhuyin keys sit on the same keys as Latin letters, so the same keys often spell both Zhuyin and English: <code>ai</code> is ㄇㄛ and also AI, <code>2</code> is ㄉ and also a digit. For every key in the composition, Rong Zhuyin decides Chinese or English; the Chinese part then goes to BlendKey’s character selection.</p>
+<h2>Why not rules alone</h2>
+<p>Rules say: keys that can’t form Zhuyin are English, words in an English dictionary are English. Without mistakes, good rules are already accurate. One mistyped key, though, breaks the Zhuyin and the rules turn that stretch into English. The model looks at the whole run of keys and recognises mistyped Zhuyin.</p>
+<h2>The model</h2>
+<table>
+<tr><th>Input</th><td>Each key (with case), plus two rule-based scores: whether the key sits inside a valid Zhuyin syllable or a dictionary word, and how far apart the best “Chinese” and “English” readings of the whole run are (from word frequencies and an English letter model).</td></tr>
+<tr><th>Network</th><td>Two bidirectional GRU layers of 128 units, reading up to about 60 uncommitted keys at once.</td></tr>
+<tr><th>Output</th><td>The probability that each key is Chinese. On commit or punctuation an end marker is added, so a half-typed syllable is no longer treated as unfinished.</td></tr>
+<tr><th>Size</th><td>About 460k parameters, stored as 8-bit integers: about 0.5 MB.</td></tr>
+<tr><th>Speed</th><td>About 0.6 ms per decision on Apple silicon (40 keys, excluding character selection).</td></tr>
+<tr><th>Runs</th><td>In Swift, inside the input method on your Mac. No network.</td></tr>
+</table>
+<h2>Training data</h2>
+<ul>
+<li>Chinese: Wikipedia, Common Voice Traditional Chinese sentences, and about 12,000 everyday sentences generated with the open model Qwen (Apache 2.0).</li>
+<li>English: English Wikipedia, Common Voice English sentences and Taskmaster dialogues; the frequency of English acronyms and names comes from English mixed into Chinese Wikipedia.</li>
+<li>Sentences are turned into Dachen key presses with human habits added: Zhuyin parts in a different order, about 2% wrong keys, spaces or none around English, capitals, half-typed sentences, and numbers before measure words, versions and dates.</li>
+</ul>
+<p>About five million key sequences in total, trained on the author’s own machine (RTX 4090).</p>
+<h2>How it was tested</h2>
+<p>About 7,000 sentences the author actually typed and the model never saw (4,000 Chinese only, 2,000 mixed, 1,000 with numbers), replayed as key presses with the same typing habits. They are used only for testing. Share of sentences with every key right:</p>
+<table class="cmp"><tr><th></th><th>Rules only</th><th>Rules + model</th></tr>
+<tr><th>Chinese only, no mistakes</th><td>98.5%</td><td>99.6%</td></tr>
+<tr><th>Chinese only, 2% mistyped</th><td>79.9%</td><td>98.0%</td></tr>
+<tr><th>Mixed, no mistakes</th><td>95.2%</td><td>95.2%</td></tr>
+<tr><th>Mixed, 2% mistyped</th><td>77.5%</td><td>92.3%</td></tr>
+<tr><th>With numbers</th><td>88.1%</td><td>88.0%</td></tr></table>
+<p>“Rules only” uses the same dictionary and English frequencies without the model. When the model says it is 90% sure, it is right about 90% of the time (calibration error 0.07%), so the input method can mark the places it is unsure about.</p>
+<h2>What it can’t do</h2>
+<ul>
+<li>A single English letter without Shift is hard for anyone and often becomes Zhuyin.</li>
+<li>Words only you use may be wrong the first time; after one Tab fix they are remembered.</li>
+<li>Keys that genuinely spell both (2 萬 and 斷) are decided from context, not always correctly.</li>
+<li>With no mistakes and common English words, the model is about as accurate as good rules; its main job is to keep mistyped input from falling apart.</li>
+</ul>
+<h2>Open source and data</h2>
+<p>Based on BlendKey (MIT); dictionary from McBopomofo (MIT); English word list from Bopomix (MIT). Training text from Wikipedia (CC BY-SA), Common Voice (CC0) and Taskmaster (CC BY 4.0); everyday sentences generated with Qwen (Apache 2.0).</p>
+</main><footer><a href="/rong-zhuyin/support/">Guide</a><a href="/rong-zhuyin/privacy/">Privacy</a><a href="https://sonaorbit.app/apps/">Sona Orbit</a><a href="mailto:sona.orbit.hi@gmail.com">sona.orbit.hi@gmail.com</a><p>Rong Zhuyin is based on the open-source BlendKey (MIT); the dictionary comes from McBopomofo (MIT).</p></footer></div></body></html>
