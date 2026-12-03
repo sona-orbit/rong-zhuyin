@@ -171,3 +171,4 @@ footer a{margin-right:14px}
 .mlimits li::before{content:"!";position:absolute;left:14px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--mute);color:var(--paper);font:700 .75rem/18px system-ui;text-align:center}
 @media (max-width:560px){.vz{padding:14px}.vz-row{gap:6px 4px}.vz-seg{padding:4px 4px 6px;gap:4px}.vz-keys{gap:2px}.vz kbd{min-width:17px;padding:2px 3px 1px;font-size:.6875rem}.vz kbd i{font-size:.5625rem}.vz-out{font-size:.9375rem}.vz-line{padding:8px}}
 .snd-group{margin:18px 0 -8px;font-weight:700;font-size:.9375rem}
+.film{padding:8px 0 64px;text-align:center}.film h2{text-wrap:balance}.film video{display:block;width:100%;max-width:960px;height:auto;margin:18px auto 0;border-radius:16px;background:#000;box-shadow:0 18px 40px rgba(40,30,0,.18),0 0 0 1px var(--line)}.film .cap{color:var(--mute);font-size:.875rem;margin-top:10px}
