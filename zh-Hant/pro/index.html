@@ -74,7 +74,7 @@ area.addEventListener('keydown',function(e){
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 (function(){
-var CFG={"live": {"token": "", "price": ""}, "sandbox": {"token": "test_76e6cbfcf8b7297cc27589c4036", "price": "pri_01m8w63cc19nfgx52hqrjdn0g3"}}, M={"waiting": "付款完成，正在拿授權碼…（通常幾秒鐘）", "done": "這是你的授權碼：", "copied": "已複製", "refunded": "這筆交易已經退款，授權碼不再提供。", "badTxn": "交易編號的格式不對，應該是 txn_ 開頭。", "slow": "授權碼還沒產生。請過幾分鐘再按一次「取回」，或寫信到 hello@sonaorbit.app 並附上交易編號 {txn}。", "notOpen": "付款服務正在開通中，開通後這裡就能直接購買。想先買可以寫信到 hello@sonaorbit.app。", "blocked": "付款元件沒有載入，可能被擋廣告的外掛擋住了。請暫時關掉再重新整理。", "sandbox": "測試模式：只能用 Paddle 的測試卡，發出的授權碼正式版不能用。"};
+var CFG={"live": {"token": "", "price": "pri_01m92gmbmhdw3cdyjvsss565q3"}, "sandbox": {"token": "test_76e6cbfcf8b7297cc27589c4036", "price": "pri_01m8w63cc19nfgx52hqrjdn0g3"}}, M={"waiting": "付款完成，正在拿授權碼…（通常幾秒鐘）", "done": "這是你的授權碼：", "copied": "已複製", "refunded": "這筆交易已經退款，授權碼不再提供。", "badTxn": "交易編號的格式不對，應該是 txn_ 開頭。", "slow": "授權碼還沒產生。請過幾分鐘再按一次「取回」，或寫信到 hello@sonaorbit.app 並附上交易編號 {txn}。", "notOpen": "付款服務正在開通中，開通後這裡就能直接購買。想先買可以寫信到 hello@sonaorbit.app。", "blocked": "付款元件沒有載入，可能被擋廣告的外掛擋住了。請暫時關掉再重新整理。", "sandbox": "測試模式：只能用 Paddle 的測試卡，發出的授權碼正式版不能用。"}, HOST="rongzhuyin.sonaorbit.app";
 var $=function(i){return document.getElementById(i)};
 var q=new URLSearchParams(location.search), mode='live';
 try{if(q.get('paddle')==='sandbox')sessionStorage.setItem('rz-paddle','sandbox');mode=sessionStorage.getItem('rz-paddle')||'live'}catch(e){if(q.get('paddle')==='sandbox')mode='sandbox'}
@@ -106,7 +106,10 @@ else{
   Paddle.Initialize({token:c.token,eventCallback:function(ev){
     if(ev&&ev.name==='checkout.completed'&&ev.data&&ev.data.transaction_id){var id=ev.data.transaction_id;setTimeout(function(){try{Paddle.Checkout.close()}catch(e){};claim(id)},1200)}
   }});
-  buy.onclick=function(){Paddle.Checkout.open({items:[{priceId:c.price,quantity:1}],customData:{app:'rong-zhuyin'},settings:{displayMode:'overlay',allowLogout:true}})};
+  var open=function(){Paddle.Checkout.open({items:[{priceId:c.price,quantity:1}],customData:{app:'rong-zhuyin'},settings:{displayMode:'overlay',allowLogout:true}})};
+  var away=mode==='live'&&location.hostname!==HOST&&!/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname);
+  buy.onclick=away?function(){location.href='https://'+HOST+location.pathname+'?buy=1'}:open;
+  if(!away&&q.get('buy')==='1'){history.replaceState(null,'',location.pathname);open()}
 }
 var t=q.get('txn');if(!t){try{t=localStorage.getItem('rz-txn')}catch(e){}}
 if(t)claim(t);
